@@ -1339,7 +1339,10 @@ def median(time_series: jax.Array) -> jax.Array:
         Returns NaN if the time series is empty.
     """
     time_series = jnp.asarray(time_series)
-    return jnp.median(time_series)
+    s = utils.ordered_values(time_series)
+    n = s.shape[0]
+    value = (s[(n - 1) // 2] + s[n // 2]) / 2
+    return jnp.where(jnp.any(jnp.isnan(time_series)), jnp.nan, value)
 
 
 @jax.jit
@@ -1726,7 +1729,15 @@ def quantile(time_series: jax.Array, q: float) -> jax.Array:
     time_series = jnp.asarray(time_series)
     if time_series.size == 0:
         return jnp.array(jnp.nan)
-    return jnp.quantile(time_series, q)
+    
+    s = utils.ordered_values(time_series)
+    n = s.shape[0]
+    position = q * (n - 1)
+    lower = jnp.floor(position).astype(jnp.int32)
+    upper = jnp.minimum(lower + 1, n - 1)
+    value = s[lower] + (position - lower) * (s[upper] - s[lower])
+    return jnp.where(jnp.any(jnp.isnan(time_series)), jnp.nan, value)
+
 
 
 @jax.jit

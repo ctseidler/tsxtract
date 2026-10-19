@@ -228,3 +228,24 @@ def spectral_distribution(
     total = jnp.sum(spectrum)
     weights = jnp.where(total > 0, spectrum / total, jnp.nan)
     return frequencies, weights
+
+
+def ordered_values(time_series: jax.Array) -> jax.Array:
+    """
+    Return the values of a time series in ascending order.
+
+    Shared helper for order-statistics features (median, quantile, ...).
+    Features calling it inside the same jitted ``extract_features`` share a
+    single sort, since XLA eliminates the duplicated computation.
+
+    Parameters
+    ----------
+    time_series : jax.Array
+        1D array representing the time series.
+
+    Returns
+    -------
+    jax.Array
+        1D array with the values in ascending order.
+    """
+    return jnp.sort(jnp.asarray(time_series))
