@@ -31,9 +31,8 @@ def test_single_point(single_point) -> None:
 
 
 def test_empty(empty_array) -> None:
-    """tsx.median should raise a TypeError nan for an empty sequence."""
-    with pytest.raises(TypeError):
-        jnp.median(empty_array)
+    """tsx.median should return nan for an empty array."""
+    assert jnp.isnan(tsx.median(empty_array))
 
 
 def test_nan_values(nan_array) -> None:

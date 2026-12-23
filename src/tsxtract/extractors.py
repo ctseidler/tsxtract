@@ -1339,6 +1339,8 @@ def median(time_series: jax.Array) -> jax.Array:
         Returns NaN if the time series is empty.
     """
     time_series = jnp.asarray(time_series)
+    if time_series.size == 0:
+        return jnp.array(jnp.nan)
     s = utils.ordered_values(time_series)
     n = s.shape[0]
     value = (s[(n - 1) // 2] + s[n // 2]) / 2
